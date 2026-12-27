@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Student Grade Calculator</title>
+<meta name="description" content="A student grade calculator and class record for teachers and students. DepEd weights, custom percentages, extra points, transmutation, class folders and reports.">
+<meta name="theme-color" content="#6f47b5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236f47b5'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='white'%3EA%2B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+
+
+</head>
+<body>
+<header><div class="wrap">
+  <claude-header class="top"><h1>Student Grade <span>Calculator</span></h1><button type="button" id="switch">Switch role</button></claude-header>
+  
+</div></header>
+
+<main class="wrap">
+<div id="vHome">
+  <div class="stage" aria-hidden="true"><canvas id="bq"></canvas></div>
+  <div class="hero"><h2>Let's compute grades</h2><p class="tonly">Teacher space: class records, rankings and reports.</p><p class="sonly">Student space: track your subjects and plan your goals.</p></div>
+  <div class="tiles tonly">
+    <button type="button" class="primary" data-go="Class" data-k="A+">Class folders<span>Students, rankings, class report and export.</span></button>
+    <button type="button" class="gold" data-go="Calc" data-k="=">Compute a grade<span>Enter scores and transmute.</span></button>
+    <button type="button" class="tut" data-k="?">Practice tutorial<span>Do it step by step with a pretend class.</span></button>
+  </div>
+  <div class="tiles sonly">
+    <button type="button" class="primary" data-go="Calc" data-k="=">Compute my grade<span>Type your scores and see where you are.</span></button>
+    <button type="button" class="gold" data-go="Goal" data-k="◎">Score I need<span>Find the score that reaches your target.</span></button>
+    <button type="button" class="primary" data-go="Mine" data-k="A+">My grades<span>Your subjects and overall average.</span></button>
+    <button type="button" class="gold tut" data-k="?">Practice tutorial<span>Do it step by step.</span></button>
+  </div>
+  <div class="stats" id="homeStats"></div>
+  <section class="card"><h2>Recently saved</h2><ul class="recent" id="recent"></ul></section>
+</div>
+
+<div id="vClass" hidden>
+  <div id="shelf">
+    <section class="card">
+      <h2>New class folder</h2>
+      <div class="newclass">
+        <label>Grade level<input id="fGrade" maxlength="20" placeholder="e.g. 10"></label>
+        <label>Section<input id="fSection" maxlength="40" placeholder="e.g. Rizal"></label>
+        <button class="primary" type="button" id="mkClass">Create folder</button>
+      </div>
+      <p class="msg" id="fMsg" role="status"></p>
+    </section>
+    <h2>My classes</h2>
+    <div class="folders" id="folders"></div>
+    <p class="note" id="noFolders"></p>
+  </div>
+  <div id="inside" hidden>
+    <button class="link" type="button" id="back">← All classes</button>
+    <section class="card">
+      <div class="bar"><h2 id="clsName"></h2><button class="primary" type="button" id="addStudent">+ Add student</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="tools">
+        <input id="search" placeholder="Search name" aria-label="Search name">
+        <select id="sort" aria-label="Sort students" style="width:auto;margin:0"><option value="name">Sort: A to Z</option><option value="high">Sort: highest first</option><option value="low">Sort: lowest first</option></select>
+        <button type="button" id="csv" hidden>Export CSV</button>
+        <button class="wine" type="button" id="rmClass" hidden>Delete folder</button>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Subject</th><th>Initial</th><th>Final</th><th>Level</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <p class="note" id="empty"></p>
+    </section>
+    <section class="card" id="reportCard">
+      <h2>Class report</h2>
+      <div class="two"><div><h2>Top 5</h2><ol id="topList"></ol></div><div><h2>Needs support (below 75)</h2><ul id="helpList"></ul></div></div>
+      <h2 style="margin-top:18px">Performance levels</h2><div id="dist"></div>
+      <button type="button" class="primary" id="copySum">Copy class summary</button>
+      <p class="msg" id="copyMsg" role="status"></p>
+    </section>
+  </div>
+  <p class="note" id="where">Saved on this device.</p>
+</div>
+
+<div id="vGoal" hidden>
+  <section class="card">
+    <h2>Score I need</h2>
+    <p class="note">In the Calculator, type the scores you already have. For the one you have not taken yet, leave <b>Score</b> empty but fill in <b>Out of</b>.</p>
+    <div class="fields" style="margin-top:14px">
+      <label>Upcoming activity<select id="gRow"></select></label>
+      <label>My target final grade<input id="gTarget" type="number" min="75" max="100" value="90" inputmode="numeric"></label>
+    </div>
+    <p class="answer" id="gAnswer" role="status"></p>
+    <p><button type="button" class="gold" id="gCalc">Find my score</button> <button type="button" data-go="Calc">Go to Calculator</button></p>
+  </section>
+</div>
+
+<div id="vMine" hidden>
+  <section class="card">
+    <h2>My grades</h2>
+    <div class="stats" id="mineStats"></div>
+    <div class="scroll"><table><thead><tr><th>Subject</th><th>Initial</th><th>Final</th><th>Level</th><th></th></tr></thead><tbody id="mine"></tbody></table></div>
+    <p class="note" id="mineEmpty"></p>
+  </section>
+</div>
+
+<div id="vCalc" hidden>
+<div class="grid">
+<div style="min-width:0">
+  <section class="card">
+    <h2><span class="tonly">Student</span><span class="sonly">Subject</span></h2>
+    <div class="fields">
+      <label class="tonly">Student name<input id="name" maxlength="80" placeholder="Last name, First name"></label>
+      <label class="tonly">Grade level<input id="grade" maxlength="20" placeholder="e.g. 10"></label>
+      <label class="tonly">Section<input id="section" maxlength="40" placeholder="e.g. Rizal"></label>
+      <label>Subject<input id="subject" maxlength="60" placeholder="e.g. Mathematics"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Grading standard</h2>
+    <div class="seg">
+      <button id="mDep" type="button">DepEd weights</button>
+      <button id="mCus" type="button">Custom</button>
+    </div>
+    <div id="depBox"><label>Subject group<select id="preset"></select></label></div>
+    <div id="cusBox" hidden>
+      <p class="note" style="margin:0 0 4px">Name each category and type its percentage. They must add up to 100%.</p>
+      <div id="cusRows"></div>
+      <button class="link" id="addCat" type="button">+ Add category</button>
+      <div class="meter"><i id="wBar"></i></div>
+      <div id="wText" class="note"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Scores</h2>
+    <p class="note" style="margin-top:-8px">Type the score and the highest possible score.</p>
+    <div id="cats"></div>
+  </section>
+
+  <section class="card">
+    <h2>Extra points</h2>
+    <div class="fields">
+      <label>Points to add<input id="extra" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+      <label>Add them to<select id="target"></select></label>
+    </div>
+    <p class="note" id="extraNote"></p>
+  </section>
+</div>
+
+<aside class="result">
+  <div class="report" id="report" aria-live="polite">
+    <div class="who" id="who"></div>
+    <div class="sub" id="whoSub"></div>
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" id="arc" cx="100" cy="100" r="88"/></svg>
+      <div class="num"><strong id="big">--</strong><small id="bigLabel">Initial grade</small></div>
+    </div>
+    <span class="badge" id="badge"></span>
+    <div class="bars" id="bars"></div>
+    <button type="button" class="gold" id="trans">Transmute grade</button>
+  </div>
+  <label style="margin-bottom:10px">Transmutation table
+    <select id="table">
+      <option value="new">DepEd adjusted, SY 2026–2027 (70 = 75)</option>
+      <option value="old">Old DepEd 2015 table (60 = 75)</option>
+      <option value="none">No transmutation (round off)</option>
+    </select>
+  </label>
+  <div class="actions">
+    <button class="primary" type="button" id="save">Save student</button>
+    <button type="button" id="next">Next student</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</aside>
+</div>
+
+</div>
+
+<div id="vHelp" hidden>
+  <section class="card">
+    <h2>How to use the calculator</h2>
+    <ol class="tonly">
+      <li>In <b>Classes</b>, type the grade level and section, then press <b>Create folder</b>.</li>
+      <li>Open the folder and press <b>Add student</b>.</li>
+      <li>Enter the scores, press <b>Transmute grade</b>, then <b>Save student</b>.</li>
+      <li>Scroll down in the folder for the class report: top students, who needs support, and a summary you can copy.</li>
+    </ol>
+    <ol class="sonly">
+      <li>In <b>Calculator</b>, type the subject and your scores.</li>
+      <li>Press <b>Transmute grade</b>, then <b>Save my grade</b>.</li>
+      <li>See all your subjects and your average in <b>My grades</b>.</li>
+      <li>Use <b>Goal</b> to find the score you need on an upcoming activity.</li>
+    </ol>
+    <button type="button" class="gold" id="replay">Start the practice tutorial</button>
+  </section>
+  <section class="card">
+    <h2>Keep your records safe</h2>
+    <p class="note" style="margin-top:-6px">Save a backup file now and then. If your saved students ever look empty, press Restore backup and choose that file.</p>
+    <div class="actions" style="margin-top:12px"><button type="button" class="primary" id="bkSave">Save backup</button><button type="button" id="bkLoad">Restore backup</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p class="msg" id="bkMsg" role="status"></p>
+  </section>
+</div>
+</main>
+<nav aria-label="Main">
+  <button type="button" data-go="Home">Home</button>
+  <button type="button" class="tonly" data-go="Class">Classes</button>
+  <button type="button" data-go="Calc">Calculator</button>
+  <button type="button" class="sonly" data-go="Goal">Goal</button>
+  <button type="button" class="sonly" data-go="Mine">My grades</button>
+  <button type="button" data-go="Help">Help</button>
+</nav>
+<div class="spot" id="spot" hidden></div>
+<div class="coach card" id="coach" role="dialog" aria-labelledby="gTitle" hidden>
+  <small id="gStep"></small><h2 id="gTitle"></h2><p id="gText" aria-live="polite"></p>
+  <div class="bar"><button type="button" class="wine" id="skip">Skip tutorial</button><span><button type="button" class="gold" id="gAuto">Do it for me</button> <button type="button" class="primary" id="gNext">Next</button></span></div>
+</div>
+<div id="loader" role="status" aria-live="polite">
+<svg viewBox="0 0 400 300" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc6fa"/><stop offset=".5" stop-color="#f6d8f3"/><stop offset="1" stop-color="#fff1e8"/></linearGradient>
+<radialGradient id="sunG"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffe4f4"/><stop offset="1" stop-color="#ffe4f400"/></radialGradient>
+<linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ee"/><stop offset="1" stop-color="#9d73d8"/></linearGradient>
+<g id="lv"><path d="M0 0 Q-2 -14 -3 -30 M0 0 Q1 -16 2 -34 M0 0 Q3 -12 6 -26" stroke="#7c8f6f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+<g fill="#8f5fdc"><ellipse cx="-3" cy="-33" rx="2.1" ry="4"/><ellipse cx="-3.3" cy="-27" rx="2.4" ry="4"/><ellipse cx="-3.2" cy="-21" rx="2.3" ry="3.6"/></g>
+<g fill="#a97ced"><ellipse cx="2" cy="-37" rx="2.1" ry="4.2"/><ellipse cx="2.2" cy="-31" rx="2.5" ry="4.2"/><ellipse cx="1.8" cy="-25" rx="2.4" ry="3.8"/><ellipse cx="1.5" cy="-19" rx="2.1" ry="3.2"/></g>
+<g fill="#c3a0f6"><ellipse cx="6.3" cy="-29" rx="2" ry="3.6"/><ellipse cx="6.1" cy="-24" rx="2.2" ry="3.6"/><ellipse cx="6" cy="-19" rx="2" ry="3"/></g></g>
+</defs>
+<rect width="400" height="300" fill="url(#sky)"/>
+<circle class="sun" cx="300" cy="84" r="70" fill="url(#sunG)"/><circle cx="300" cy="84" r="20" fill="#fff6dc"/>
+<g class="cloud" fill="#fff" opacity=".9"><ellipse cx="82" cy="58" rx="34" ry="11"/><ellipse cx="104" cy="50" rx="22" ry="12"/><ellipse cx="62" cy="52" rx="18" ry="9"/></g>
+<g class="cloud b" fill="#fff" opacity=".75"><ellipse cx="226" cy="34" rx="26" ry="8"/><ellipse cx="242" cy="28" rx="16" ry="8"/></g>
+<path d="M0 150 L50 112 L96 142 L150 100 L214 146 L270 116 L330 148 L400 120 V170 H0Z" fill="#d5c4f3"/>
+<path d="M0 160 Q90 128 190 152 T400 142 V180 H0Z" fill="#c4a6ef"/>
+<rect y="150" width="400" height="150" fill="url(#gnd)"/>
+<path d="M0 156 Q100 140 200 154 T400 150 V162 H0Z" fill="#b48ae6"/>
+<g stroke="#8a6bb8" stroke-width="1.4" opacity=".55"><path d="M30 152v-9M44 152v-8M60 152v-9M340 152v-8M356 152v-9M372 152v-8"/></g>
+<path d="M192 152 L208 152 L246 300 L132 300Z" fill="#f6e6f6" opacity=".95"/>
+<path d="M200 152 L204 152 L216 300 L196 300Z" fill="#ead2f3" opacity=".7"/>
+<g class="sway" style="animation-delay:-0.00s;animation-duration:3.4s"><use href="#lv" transform="translate(-9.3 156.1) rotate(0.4) scale(0.19)"/><use href="#lv" transform="translate(-4.2 155.6) rotate(-4.6) scale(0.22)"/><use href="#lv" transform="translate(0.6 155.6) rotate(-0.8) scale(0.19)"/><use href="#lv" transform="translate(6.1 155.7) rotate(1.3) scale(0.20)"/><use href="#lv" transform="translate(11.0 156.1) rotate(4.8) scale(0.21)"/><use href="#lv" transform="translate(13.5 156.3) rotate(-3.6) scale(0.20)"/><use href="#lv" transform="translate(18.3 155.8) rotate(-3.2) scale(0.24)"/><use href="#lv" transform="translate(24.0 156.1) rotate(0.5) scale(0.21)"/><use href="#lv" transform="translate(27.4 155.6) rotate(1.8) scale(0.20)"/><use href="#lv" transform="translate(32.9 155.8) rotate(-0.5) scale(0.22)"/><use href="#lv" transform="translate(37.2 156.3) rotate(-2.6) scale(0.23)"/><use href="#lv" transform="translate(42.5 156.0) rotate(2.3) scale(0.24)"/><use href="#lv" transform="translate(46.4 156.4) rotate(-0.8) scale(0.19)"/><use href="#lv" transform="translate(52.2 155.7) rotate(-4.6) scale(0.22)"/><use href="#lv" transform="translate(56.6 156.2) rotate(3.8) scale(0.22)"/><use href="#lv" transform="translate(60.4 156.2) rotate(0.8) scale(0.22)"/><use href="#lv" transform="translate(65.3 156.3) rotate(-0.3) scale(0.24)"/><use href="#lv" transform="translate(70.4 155.6) rotate(1.5) scale(0.23)"/><use href="#lv" transform="translate(75.8 156.3) rotate(-1.1) scale(0.20)"/><use href="#lv" transform="translate(79.7 155.6) rotate(-3.3) scale(0.21)"/><use href="#lv" transform="translate(83.0 155.6) rotate(-3.7) scale(0.23)"/><use href="#lv" transform="translate(87.9 155.9) rotate(-4.2) scale(0.24)"/><use href="#lv" transform="translate(93.0 156.0) rotate(3.2) scale(0.24)"/><use href="#lv" transform="translate(98.6 155.8) rotate(-1.4) scale(0.21)"/><use href="#lv" transform="translate(103.3 156.4) rotate(-3.2) scale(0.20)"/><use href="#lv" transform="translate(106.4 155.8) rotate(0.9) scale(0.22)"/><use href="#lv" transform="translate(111.1 155.6) rotate(-1.3) scale(0.21)"/><use href="#lv" transform="translate(116.4 156.4) rotate(0.2) scale(0.23)"/><use href="#lv" transform="translate(121.1 156.2) rotate(4.0) scale(0.19)"/><use href="#lv" transform="translate(126.1 156.3) rotate(-1.1) scale(0.23)"/><use href="#lv" transform="translate(129.9 155.7) rotate(-4.4) scale(0.22)"/><use href="#lv" transform="translate(133.7 155.7) rotate(-1.6) scale(0.20)"/><use href="#lv" transform="translate(138.3 155.6) rotate(-4.0) scale(0.20)"/><use href="#lv" transform="translate(143.6 155.6) rotate(1.1) scale(0.24)"/><use href="#lv" transform="translate(147.8 155.8) rotate(-1.4) scale(0.21)"/><use href="#lv" transform="translate(152.3 156.3) rotate(-0.3) scale(0.25)"/><use href="#lv" transform="translate(157.8 155.6) rotate(-1.6) scale(0.19)"/><use href="#lv" transform="translate(161.9 156.3) rotate(-4.8) scale(0.20)"/><use href="#lv" transform="translate(168.1 156.0) rotate(0.4) scale(0.20)"/><use href="#lv" transform="translate(170.6 156.0) rotate(3.6) scale(0.25)"/><use href="#lv" transform="translate(176.7 155.8) rotate(-3.3) scale(0.21)"/><use href="#lv" transform="translate(181.5 156.0) rotate(-1.7) scale(0.23)"/><use href="#lv" transform="translate(184.9 156.3) rotate(3.5) scale(0.25)"/><use href="#lv" transform="translate(190.9 156.3) rotate(-2.7) scale(0.23)"/><use href="#lv" transform="translate(208.7 155.9) rotate(-4.7) scale(0.19)"/><use href="#lv" transform="translate(212.7 155.8) rotate(4.6) scale(0.23)"/><use href="#lv" transform="translate(217.8 156.4) rotate(4.6) scale(0.25)"/><use href="#lv" transform="translate(222.2 155.8) rotate(-3.0) scale(0.20)"/><use href="#lv" transform="translate(226.4 156.1) rotate(3.4) scale(0.24)"/><use href="#lv" transform="translate(231.7 156.1) rotate(-4.2) scale(0.23)"/><use href="#lv" transform="translate(236.7 156.4) rotate(2.5) scale(0.23)"/><use href="#lv" transform="translate(240.9 155.7) rotate(-1.7) scale(0.23)"/><use href="#lv" transform="translate(246.3 156.4) rotate(-1.0) scale(0.21)"/><use href="#lv" transform="translate(251.2 156.2) rotate(-3.7) scale(0.20)"/><use href="#lv" transform="translate(254.0 156.4) rotate(-3.5) scale(0.23)"/><use href="#lv" transform="translate(260.2 156.4) rotate(-1.5) scale(0.23)"/><use href="#lv" transform="translate(264.2 155.7) rotate(4.7) scale(0.19)"/><use href="#lv" transform="translate(269.0 156.0) rotate(-0.7) scale(0.24)"/><use href="#lv" transform="translate(274.2 156.3) rotate(-2.5) scale(0.20)"/><use href="#lv" transform="translate(277.5 155.8) rotate(-2.4) scale(0.22)"/><use href="#lv" transform="translate(282.4 155.7) rotate(-1.5) scale(0.24)"/><use href="#lv" transform="translate(287.1 156.1) rotate(-0.8) scale(0.24)"/><use href="#lv" transform="translate(292.8 156.0) rotate(0.2) scale(0.22)"/><use href="#lv" transform="translate(295.3 155.9) rotate(-5.0) scale(0.20)"/><use href="#lv" transform="translate(301.7 155.7) rotate(2.3) scale(0.22)"/><use href="#lv" transform="translate(305.8 155.8) rotate(0.6) scale(0.22)"/><use href="#lv" transform="translate(310.9 155.7) rotate(-2.5) scale(0.22)"/><use href="#lv" transform="translate(314.4 156.2) rotate(0.6) scale(0.22)"/><use href="#lv" transform="translate(320.1 156.4) rotate(1.1) scale(0.21)"/><use href="#lv" transform="translate(324.1 156.0) rotate(-0.5) scale(0.23)"/><use href="#lv" transform="translate(328.8 156.0) rotate(2.0) scale(0.24)"/><use href="#lv" transform="translate(334.2 156.4) rotate(0.6) scale(0.20)"/><use href="#lv" transform="translate(339.0 156.3) rotate(-3.8) scale(0.20)"/><use href="#lv" transform="translate(342.5 155.6) rotate(-4.3) scale(0.20)"/><use href="#lv" transform="translate(347.6 156.2) rotate(-3.5) scale(0.24)"/><use href="#lv" transform="translate(352.4 156.1) rotate(3.8) scale(0.20)"/><use href="#lv" transform="translate(357.6 155.8) rotate(-1.0) scale(0.24)"/><use href="#lv" transform="translate(361.1 156.4) rotate(-3.4) scale(0.24)"/><use href="#lv" transform="translate(365.6 156.0) rotate(-3.0) scale(0.21)"/><use href="#lv" transform="translate(369.9 156.2) rotate(0.5) scale(0.19)"/><use href="#lv" transform="translate(374.8 155.6) rotate(1.2) scale(0.21)"/><use href="#lv" transform="translate(379.6 155.6) rotate(2.9) scale(0.25)"/><use href="#lv" transform="translate(385.3 155.7) rotate(-4.6) scale(0.20)"/><use href="#lv" transform="translate(389.5 155.8) rotate(-0.8) scale(0.19)"/><use href="#lv" transform="translate(394.4 156.3) rotate(-3.5) scale(0.20)"/><use href="#lv" transform="translate(399.0 156.1) rotate(-4.1) scale(0.23)"/><use href="#lv" transform="translate(401.7 156.2) rotate(-4.3) scale(0.21)"/><use href="#lv" transform="translate(408.3 156.1) rotate(-4.2) scale(0.23)"/></g><g class="sway" style="animation-delay:-0.55s;animation-duration:4.0s"><use href="#lv" transform="translate(-6.3 160.3) rotate(-1.6) scale(0.27)"/><use href="#lv" transform="translate(0.9 160.4) rotate(-3.7) scale(0.25)"/><use href="#lv" transform="translate(6.6 159.6) rotate(-3.4) scale(0.24)"/><use href="#lv" transform="translate(11.0 159.6) rotate(-1.9) scale(0.26)"/><use href="#lv" transform="translate(18.9 159.7) rotate(-3.2) scale(0.27)"/><use href="#lv" transform="translate(23.5 159.4) rotate(-4.8) scale(0.25)"/><use href="#lv" transform="translate(30.4 159.9) rotate(-0.3) scale(0.25)"/><use href="#lv" transform="translate(36.8 159.5) rotate(-0.7) scale(0.30)"/><use href="#lv" transform="translate(41.3 160.3) rotate(0.1) scale(0.26)"/><use href="#lv" transform="translate(47.6 160.4) rotate(3.3) scale(0.26)"/><use href="#lv" transform="translate(53.5 160.0) rotate(-1.5) scale(0.26)"/><use href="#lv" transform="translate(57.4 159.5) rotate(2.4) scale(0.24)"/><use href="#lv" transform="translate(63.8 159.5) rotate(3.4) scale(0.24)"/><use href="#lv" transform="translate(71.3 160.1) rotate(-2.6) scale(0.26)"/><use href="#lv" transform="translate(75.5 159.8) rotate(-0.5) scale(0.25)"/><use href="#lv" transform="translate(81.2 160.4) rotate(0.5) scale(0.31)"/><use href="#lv" transform="translate(86.9 160.4) rotate(-1.4) scale(0.26)"/><use href="#lv" transform="translate(92.0 159.8) rotate(0.0) scale(0.27)"/><use href="#lv" transform="translate(98.4 159.9) rotate(-2.4) scale(0.23)"/><use href="#lv" transform="translate(103.8 159.8) rotate(-4.8) scale(0.24)"/><use href="#lv" transform="translate(110.2 159.6) rotate(0.3) scale(0.28)"/><use href="#lv" transform="translate(117.3 160.1) rotate(3.8) scale(0.29)"/><use href="#lv" transform="translate(122.1 159.7) rotate(-3.5) scale(0.31)"/><use href="#lv" transform="translate(128.8 160.0) rotate(3.4) scale(0.24)"/><use href="#lv" transform="translate(135.1 160.0) rotate(3.1) scale(0.29)"/><use href="#lv" transform="translate(138.7 159.9) rotate(3.3) scale(0.27)"/><use href="#lv" transform="translate(146.4 160.2) rotate(3.9) scale(0.28)"/><use href="#lv" transform="translate(151.9 160.1) rotate(-4.7) scale(0.25)"/><use href="#lv" transform="translate(156.1 159.7) rotate(3.4) scale(0.24)"/><use href="#lv" transform="translate(163.1 160.0) rotate(1.8) scale(0.28)"/><use href="#lv" transform="translate(168.7 159.3) rotate(2.5) scale(0.29)"/><use href="#lv" transform="translate(174.5 159.9) rotate(-4.3) scale(0.28)"/><use href="#lv" transform="translate(181.0 159.6) rotate(-2.3) scale(0.24)"/><use href="#lv" transform="translate(186.8 159.6) rotate(4.8) scale(0.29)"/><use href="#lv" transform="translate(209.3 159.8) rotate(1.8) scale(0.27)"/><use href="#lv" transform="translate(215.8 160.0) rotate(-4.2) scale(0.28)"/><use href="#lv" transform="translate(219.8 159.6) rotate(-2.0) scale(0.29)"/><use href="#lv" transform="translate(226.9 159.4) rotate(-2.3) scale(0.24)"/><use href="#lv" transform="translate(233.0 160.1) rotate(-2.1) scale(0.28)"/><use href="#lv" transform="translate(238.3 159.9) rotate(-3.8) scale(0.27)"/><use href="#lv" transform="translate(245.2 159.6) rotate(4.4) scale(0.31)"/><use href="#lv" transform="translate(248.4 159.8) rotate(4.7) scale(0.30)"/><use href="#lv" transform="translate(255.5 159.6) rotate(4.5) scale(0.25)"/><use href="#lv" transform="translate(260.6 160.0) rotate(0.2) scale(0.25)"/><use href="#lv" transform="translate(268.5 159.5) rotate(0.1) scale(0.30)"/><use href="#lv" transform="translate(274.1 160.1) rotate(4.0) scale(0.25)"/><use href="#lv" transform="translate(278.8 159.4) rotate(-0.1) scale(0.23)"/><use href="#lv" transform="translate(284.4 159.7) rotate(-1.6) scale(0.24)"/><use href="#lv" transform="translate(289.8 160.3) rotate(2.5) scale(0.23)"/><use href="#lv" transform="translate(297.2 159.5) rotate(2.1) scale(0.30)"/><use href="#lv" transform="translate(303.1 159.7) rotate(-1.1) scale(0.26)"/><use href="#lv" transform="translate(309.2 160.0) rotate(-0.7) scale(0.26)"/><use href="#lv" transform="translate(312.9 159.4) rotate(3.3) scale(0.24)"/><use href="#lv" transform="translate(318.7 160.4) rotate(-2.3) scale(0.25)"/><use href="#lv" transform="translate(325.2 159.5) rotate(4.6) scale(0.26)"/><use href="#lv" transform="translate(332.0 160.2) rotate(4.1) scale(0.28)"/><use href="#lv" transform="translate(338.0 159.9) rotate(-4.5) scale(0.29)"/><use href="#lv" transform="translate(343.2 159.8) rotate(1.4) scale(0.29)"/><use href="#lv" transform="translate(347.7 159.4) rotate(-3.7) scale(0.30)"/><use href="#lv" transform="translate(354.0 159.7) rotate(2.4) scale(0.26)"/><use href="#lv" transform="translate(361.3 159.6) rotate(-2.0) scale(0.28)"/><use href="#lv" transform="translate(365.8 159.8) rotate(-3.4) scale(0.25)"/><use href="#lv" transform="translate(370.6 160.3) rotate(-2.8) scale(0.27)"/><use href="#lv" transform="translate(378.4 160.4) rotate(-3.6) scale(0.27)"/><use href="#lv" transform="translate(382.2 159.4) rotate(-4.1) scale(0.26)"/><use href="#lv" transform="translate(388.1 159.6) rotate(3.9) scale(0.28)"/><use href="#lv" transform="translate(395.4 159.8) rotate(0.2) scale(0.27)"/><use href="#lv" transform="translate(400.1 159.7) rotate(-2.2) scale(0.24)"/><use href="#lv" transform="translate(407.6 159.5) rotate(1.3) scale(0.27)"/></g><g class="sway" style="animation-delay:-1.10s;animation-duration:4.6s"><use href="#lv" transform="translate(-4.5 167.1) rotate(-1.0) scale(0.33)"/><use href="#lv" transform="translate(4.0 168.0) rotate(3.7) scale(0.39)"/><use href="#lv" transform="translate(10.0 166.7) rotate(4.0) scale(0.38)"/><use href="#lv" transform="translate(19.3 167.5) rotate(-1.1) scale(0.31)"/><use href="#lv" transform="translate(28.6 167.9) rotate(4.7) scale(0.39)"/><use href="#lv" transform="translate(33.7 166.8) rotate(0.2) scale(0.32)"/><use href="#lv" transform="translate(42.9 168.0) rotate(1.5) scale(0.38)"/><use href="#lv" transform="translate(50.8 167.3) rotate(-4.6) scale(0.36)"/><use href="#lv" transform="translate(58.5 167.0) rotate(1.5) scale(0.40)"/><use href="#lv" transform="translate(64.3 166.8) rotate(1.4) scale(0.33)"/><use href="#lv" transform="translate(73.4 166.8) rotate(0.2) scale(0.31)"/><use href="#lv" transform="translate(80.6 167.2) rotate(1.0) scale(0.33)"/><use href="#lv" transform="translate(86.0 167.1) rotate(4.6) scale(0.35)"/><use href="#lv" transform="translate(96.0 167.9) rotate(-2.7) scale(0.35)"/><use href="#lv" transform="translate(102.1 168.1) rotate(-1.9) scale(0.38)"/><use href="#lv" transform="translate(108.9 167.4) rotate(-0.8) scale(0.37)"/><use href="#lv" transform="translate(117.4 167.6) rotate(-2.7) scale(0.40)"/><use href="#lv" transform="translate(124.1 167.2) rotate(1.8) scale(0.35)"/><use href="#lv" transform="translate(132.4 167.8) rotate(0.0) scale(0.38)"/><use href="#lv" transform="translate(140.0 168.1) rotate(3.2) scale(0.34)"/><use href="#lv" transform="translate(147.7 167.0) rotate(-2.1) scale(0.38)"/><use href="#lv" transform="translate(158.1 167.4) rotate(-2.8) scale(0.33)"/><use href="#lv" transform="translate(163.6 167.6) rotate(-3.5) scale(0.40)"/><use href="#lv" transform="translate(171.2 167.0) rotate(-3.6) scale(0.40)"/><use href="#lv" transform="translate(177.5 166.8) rotate(4.0) scale(0.35)"/><use href="#lv" transform="translate(218.7 167.7) rotate(4.3) scale(0.41)"/><use href="#lv" transform="translate(224.2 166.9) rotate(2.5) scale(0.40)"/><use href="#lv" transform="translate(230.7 167.6) rotate(-1.3) scale(0.35)"/><use href="#lv" transform="translate(239.4 166.9) rotate(-2.2) scale(0.31)"/><use href="#lv" transform="translate(247.1 168.0) rotate(4.6) scale(0.32)"/><use href="#lv" transform="translate(254.2 167.2) rotate(3.2) scale(0.39)"/><use href="#lv" transform="translate(262.6 166.7) rotate(-1.3) scale(0.35)"/><use href="#lv" transform="translate(272.1 166.9) rotate(4.0) scale(0.34)"/><use href="#lv" transform="translate(276.3 167.3) rotate(2.7) scale(0.39)"/><use href="#lv" transform="translate(284.0 166.7) rotate(4.2) scale(0.31)"/><use href="#lv" transform="translate(292.4 167.7) rotate(-1.6) scale(0.40)"/><use href="#lv" transform="translate(300.1 168.1) rotate(-2.4) scale(0.37)"/><use href="#lv" transform="translate(309.4 167.1) rotate(-5.0) scale(0.33)"/><use href="#lv" transform="translate(317.1 168.0) rotate(4.4) scale(0.37)"/><use href="#lv" transform="translate(321.9 167.0) rotate(4.6) scale(0.35)"/><use href="#lv" transform="translate(333.1 167.2) rotate(-0.7) scale(0.33)"/><use href="#lv" transform="translate(338.9 168.0) rotate(3.0) scale(0.33)"/><use href="#lv" transform="translate(347.5 167.9) rotate(1.1) scale(0.38)"/><use href="#lv" transform="translate(353.5 167.1) rotate(2.8) scale(0.34)"/><use href="#lv" transform="translate(360.2 167.0) rotate(-2.5) scale(0.38)"/><use href="#lv" transform="translate(367.7 166.7) rotate(-1.7) scale(0.36)"/><use href="#lv" transform="translate(378.8 167.9) rotate(-2.4) scale(0.40)"/><use href="#lv" transform="translate(383.0 166.8) rotate(2.1) scale(0.36)"/><use href="#lv" transform="translate(392.0 167.0) rotate(1.2) scale(0.35)"/><use href="#lv" transform="translate(400.5 167.7) rotate(1.6) scale(0.39)"/><use href="#lv" transform="translate(406.0 167.9) rotate(0.7) scale(0.34)"/></g><g class="sway" style="animation-delay:-1.65s;animation-duration:3.4s"><use href="#lv" transform="translate(-5.2 176.8) rotate(-2.5) scale(0.43)"/><use href="#lv" transform="translate(1.7 178.1) rotate(-1.7) scale(0.47)"/><use href="#lv" transform="translate(12.7 178.3) rotate(-2.7) scale(0.46)"/><use href="#lv" transform="translate(24.5 177.6) rotate(-4.0) scale(0.52)"/><use href="#lv" transform="translate(32.7 177.9) rotate(4.1) scale(0.50)"/><use href="#lv" transform="translate(40.3 177.0) rotate(-3.1) scale(0.41)"/><use href="#lv" transform="translate(54.7 177.5) rotate(-1.3) scale(0.51)"/><use href="#lv" transform="translate(64.0 177.3) rotate(2.8) scale(0.43)"/><use href="#lv" transform="translate(74.1 176.6) rotate(1.2) scale(0.47)"/><use href="#lv" transform="translate(80.4 177.1) rotate(-3.0) scale(0.41)"/><use href="#lv" transform="translate(90.3 177.5) rotate(-3.0) scale(0.48)"/><use href="#lv" transform="translate(98.9 177.0) rotate(-3.1) scale(0.48)"/><use href="#lv" transform="translate(110.2 176.8) rotate(0.5) scale(0.50)"/><use href="#lv" transform="translate(118.7 176.6) rotate(0.5) scale(0.45)"/><use href="#lv" transform="translate(131.4 176.6) rotate(2.0) scale(0.42)"/><use href="#lv" transform="translate(140.0 176.9) rotate(4.5) scale(0.43)"/><use href="#lv" transform="translate(149.3 177.5) rotate(-0.8) scale(0.44)"/><use href="#lv" transform="translate(161.8 178.3) rotate(-3.0) scale(0.44)"/><use href="#lv" transform="translate(170.9 176.8) rotate(4.0) scale(0.40)"/><use href="#lv" transform="translate(218.4 177.9) rotate(3.8) scale(0.45)"/><use href="#lv" transform="translate(228.3 176.7) rotate(0.5) scale(0.40)"/><use href="#lv" transform="translate(239.0 178.1) rotate(1.2) scale(0.41)"/><use href="#lv" transform="translate(247.5 177.4) rotate(-2.2) scale(0.41)"/><use href="#lv" transform="translate(258.0 178.1) rotate(-0.1) scale(0.41)"/><use href="#lv" transform="translate(269.2 178.2) rotate(-3.7) scale(0.42)"/><use href="#lv" transform="translate(279.6 178.2) rotate(-4.5) scale(0.46)"/><use href="#lv" transform="translate(289.3 177.1) rotate(1.2) scale(0.51)"/><use href="#lv" transform="translate(298.6 176.7) rotate(-2.8) scale(0.50)"/><use href="#lv" transform="translate(306.4 178.0) rotate(-3.2) scale(0.50)"/><use href="#lv" transform="translate(315.2 177.2) rotate(-1.2) scale(0.46)"/><use href="#lv" transform="translate(324.6 176.9) rotate(4.0) scale(0.49)"/><use href="#lv" transform="translate(334.0 177.5) rotate(-4.6) scale(0.49)"/><use href="#lv" transform="translate(347.6 176.6) rotate(0.5) scale(0.47)"/><use href="#lv" transform="translate(356.4 177.0) rotate(0.8) scale(0.45)"/><use href="#lv" transform="translate(365.2 177.6) rotate(-0.6) scale(0.45)"/><use href="#lv" transform="translate(373.0 177.6) rotate(-2.6) scale(0.46)"/><use href="#lv" transform="translate(386.4 177.9) rotate(-3.2) scale(0.45)"/><use href="#lv" transform="translate(394.8 176.6) rotate(-0.7) scale(0.41)"/><use href="#lv" transform="translate(402.7 177.2) rotate(-4.6) scale(0.46)"/></g><g class="sway" style="animation-delay:-2.20s;animation-duration:4.0s"><use href="#lv" transform="translate(-4.8 189.9) rotate(0.1) scale(0.62)"/><use href="#lv" transform="translate(7.3 189.4) rotate(4.5) scale(0.55)"/><use href="#lv" transform="translate(20.0 190.2) rotate(2.3) scale(0.65)"/><use href="#lv" transform="translate(36.4 188.6) rotate(-0.1) scale(0.65)"/><use href="#lv" transform="translate(49.5 190.3) rotate(2.9) scale(0.52)"/><use href="#lv" transform="translate(61.6 188.3) rotate(2.6) scale(0.55)"/><use href="#lv" transform="translate(69.1 190.3) rotate(3.2) scale(0.54)"/><use href="#lv" transform="translate(81.3 189.4) rotate(-2.9) scale(0.64)"/><use href="#lv" transform="translate(94.3 189.4) rotate(-4.6) scale(0.55)"/><use href="#lv" transform="translate(106.0 188.6) rotate(1.8) scale(0.64)"/><use href="#lv" transform="translate(122.6 188.6) rotate(-3.8) scale(0.62)"/><use href="#lv" transform="translate(132.6 189.7) rotate(3.7) scale(0.55)"/><use href="#lv" transform="translate(145.0 189.5) rotate(-4.0) scale(0.63)"/><use href="#lv" transform="translate(159.9 189.7) rotate(3.0) scale(0.56)"/><use href="#lv" transform="translate(228.9 190.5) rotate(-1.4) scale(0.59)"/><use href="#lv" transform="translate(244.2 189.2) rotate(2.4) scale(0.52)"/><use href="#lv" transform="translate(252.0 190.1) rotate(1.4) scale(0.54)"/><use href="#lv" transform="translate(270.0 189.5) rotate(-1.9) scale(0.60)"/><use href="#lv" transform="translate(276.2 188.3) rotate(1.2) scale(0.52)"/><use href="#lv" transform="translate(291.1 189.4) rotate(-3.7) scale(0.64)"/><use href="#lv" transform="translate(302.1 189.7) rotate(-5.0) scale(0.50)"/><use href="#lv" transform="translate(315.1 188.4) rotate(-2.8) scale(0.55)"/><use href="#lv" transform="translate(328.8 189.6) rotate(1.2) scale(0.53)"/><use href="#lv" transform="translate(340.3 188.5) rotate(-2.6) scale(0.64)"/><use href="#lv" transform="translate(350.6 188.4) rotate(3.7) scale(0.60)"/><use href="#lv" transform="translate(366.7 189.1) rotate(-4.9) scale(0.54)"/><use href="#lv" transform="translate(378.1 189.5) rotate(1.5) scale(0.55)"/><use href="#lv" transform="translate(389.1 190.4) rotate(-2.5) scale(0.61)"/><use href="#lv" transform="translate(404.2 188.3) rotate(-0.9) scale(0.58)"/></g><g class="sway" style="animation-delay:-2.75s;animation-duration:4.6s"><use href="#lv" transform="translate(-9.7 203.9) rotate(0.5) scale(0.61)"/><use href="#lv" transform="translate(11.8 202.1) rotate(1.1) scale(0.64)"/><use href="#lv" transform="translate(23.4 203.5) rotate(-3.3) scale(0.76)"/><use href="#lv" transform="translate(36.9 202.6) rotate(3.9) scale(0.61)"/><use href="#lv" transform="translate(55.3 203.7) rotate(3.4) scale(0.61)"/><use href="#lv" transform="translate(70.0 203.0) rotate(-0.5) scale(0.75)"/><use href="#lv" transform="translate(81.0 202.0) rotate(-4.6) scale(0.65)"/><use href="#lv" transform="translate(96.7 203.8) rotate(3.5) scale(0.74)"/><use href="#lv" transform="translate(114.5 202.5) rotate(-0.6) scale(0.71)"/><use href="#lv" transform="translate(130.0 203.2) rotate(1.4) scale(0.65)"/><use href="#lv" transform="translate(146.2 202.3) rotate(-4.8) scale(0.77)"/><use href="#lv" transform="translate(155.9 202.4) rotate(4.4) scale(0.75)"/><use href="#lv" transform="translate(234.1 202.6) rotate(-1.7) scale(0.77)"/><use href="#lv" transform="translate(245.2 204.3) rotate(1.9) scale(0.72)"/><use href="#lv" transform="translate(263.3 204.5) rotate(3.4) scale(0.69)"/><use href="#lv" transform="translate(278.5 204.1) rotate(2.2) scale(0.69)"/><use href="#lv" transform="translate(292.4 202.6) rotate(1.2) scale(0.64)"/><use href="#lv" transform="translate(303.7 204.3) rotate(-4.7) scale(0.63)"/><use href="#lv" transform="translate(318.8 204.3) rotate(-3.6) scale(0.67)"/><use href="#lv" transform="translate(333.1 201.8) rotate(1.3) scale(0.74)"/><use href="#lv" transform="translate(353.0 203.8) rotate(0.9) scale(0.62)"/><use href="#lv" transform="translate(365.5 204.0) rotate(3.9) scale(0.76)"/><use href="#lv" transform="translate(378.2 204.2) rotate(4.4) scale(0.78)"/><use href="#lv" transform="translate(393.4 202.3) rotate(-4.7) scale(0.63)"/></g><g class="sway" style="animation-delay:-3.30s;animation-duration:3.4s"><use href="#lv" transform="translate(7.9 219.0) rotate(1.3) scale(0.91)"/><use href="#lv" transform="translate(21.0 217.2) rotate(2.6) scale(0.74)"/><use href="#lv" transform="translate(38.0 217.9) rotate(-4.8) scale(0.82)"/><use href="#lv" transform="translate(56.3 217.8) rotate(-1.3) scale(0.88)"/><use href="#lv" transform="translate(74.7 220.1) rotate(3.5) scale(0.84)"/><use href="#lv" transform="translate(95.1 216.9) rotate(-0.6) scale(0.81)"/><use href="#lv" transform="translate(114.3 218.0) rotate(0.4) scale(0.88)"/><use href="#lv" transform="translate(127.1 219.7) rotate(3.2) scale(0.74)"/><use href="#lv" transform="translate(144.5 216.8) rotate(2.6) scale(0.77)"/><use href="#lv" transform="translate(240.6 216.8) rotate(-0.1) scale(0.83)"/><use href="#lv" transform="translate(256.8 217.5) rotate(-1.5) scale(0.83)"/><use href="#lv" transform="translate(274.9 217.7) rotate(-2.2) scale(0.94)"/><use href="#lv" transform="translate(287.2 219.2) rotate(-3.9) scale(0.83)"/><use href="#lv" transform="translate(308.8 217.1) rotate(2.0) scale(0.90)"/><use href="#lv" transform="translate(327.9 219.0) rotate(-1.0) scale(0.80)"/><use href="#lv" transform="translate(342.2 219.8) rotate(3.9) scale(0.74)"/><use href="#lv" transform="translate(356.7 217.5) rotate(4.0) scale(0.78)"/><use href="#lv" transform="translate(378.7 218.1) rotate(-2.7) scale(0.92)"/><use href="#lv" transform="translate(396.1 218.6) rotate(2.5) scale(0.89)"/></g><g class="sway" style="animation-delay:-3.85s;animation-duration:4.0s"><use href="#lv" transform="translate(1.9 234.7) rotate(3.4) scale(0.89)"/><use href="#lv" transform="translate(26.0 236.4) rotate(-0.6) scale(0.89)"/><use href="#lv" transform="translate(48.0 235.7) rotate(-0.4) scale(0.88)"/><use href="#lv" transform="translate(70.0 234.4) rotate(-2.0) scale(0.89)"/><use href="#lv" transform="translate(88.9 236.8) rotate(-3.4) scale(0.88)"/><use href="#lv" transform="translate(105.0 234.7) rotate(-3.4) scale(0.98)"/><use href="#lv" transform="translate(126.7 234.2) rotate(2.3) scale(1.10)"/><use href="#lv" transform="translate(249.4 237.2) rotate(-1.2) scale(0.87)"/><use href="#lv" transform="translate(279.4 236.6) rotate(-0.7) scale(1.04)"/><use href="#lv" transform="translate(292.0 235.9) rotate(-2.9) scale(0.87)"/><use href="#lv" transform="translate(314.9 233.5) rotate(2.9) scale(0.95)"/><use href="#lv" transform="translate(338.9 235.4) rotate(-0.4) scale(1.01)"/><use href="#lv" transform="translate(354.0 235.8) rotate(2.4) scale(0.95)"/><use href="#lv" transform="translate(382.8 235.1) rotate(2.5) scale(1.00)"/><use href="#lv" transform="translate(398.6 234.3) rotate(3.8) scale(1.04)"/></g><g class="sway" style="animation-delay:-4.40s;animation-duration:4.6s"><use href="#lv" transform="translate(11.0 255.3) rotate(1.4) scale(1.18)"/><use href="#lv" transform="translate(32.1 252.8) rotate(-4.0) scale(1.17)"/><use href="#lv" transform="translate(55.7 254.9) rotate(1.3) scale(1.19)"/><use href="#lv" transform="translate(77.7 253.3) rotate(1.2) scale(1.11)"/><use href="#lv" transform="translate(103.7 254.5) rotate(-3.2) scale(1.26)"/><use href="#lv" transform="translate(274.9 254.9) rotate(-0.1) scale(1.09)"/><use href="#lv" transform="translate(302.8 251.5) rotate(-3.4) scale(1.14)"/><use href="#lv" transform="translate(324.5 255.7) rotate(-4.0) scale(1.13)"/><use href="#lv" transform="translate(346.1 253.8) rotate(0.1) scale(1.19)"/><use href="#lv" transform="translate(370.9 255.2) rotate(-0.9) scale(1.13)"/><use href="#lv" transform="translate(398.7 252.3) rotate(-1.1) scale(1.18)"/></g><g class="sway" style="animation-delay:-4.95s;animation-duration:3.4s"><use href="#lv" transform="translate(5.7 275.7) rotate(-4.4) scale(1.23)"/><use href="#lv" transform="translate(35.2 272.7) rotate(-0.8) scale(1.11)"/><use href="#lv" transform="translate(64.6 274.2) rotate(-2.3) scale(1.23)"/><use href="#lv" transform="translate(89.3 274.5) rotate(0.3) scale(1.44)"/><use href="#lv" transform="translate(280.9 274.8) rotate(-2.9) scale(1.25)"/><use href="#lv" transform="translate(307.1 274.7) rotate(1.3) scale(1.39)"/><use href="#lv" transform="translate(339.1 273.5) rotate(4.6) scale(1.19)"/><use href="#lv" transform="translate(364.9 273.9) rotate(3.2) scale(1.40)"/><use href="#lv" transform="translate(393.9 272.1) rotate(-3.7) scale(1.30)"/></g><g class="sway" style="animation-delay:-5.50s;animation-duration:4.0s"><use href="#lv" transform="translate(13.5 296.1) rotate(-1.2) scale(1.36)"/><use href="#lv" transform="translate(42.8 293.6) rotate(-5.0) scale(1.32)"/><use href="#lv" transform="translate(80.9 292.7) rotate(-2.0) scale(1.35)"/><use href="#lv" transform="translate(293.3 293.6) rotate(1.6) scale(1.50)"/><use href="#lv" transform="translate(322.3 296.5) rotate(-4.4) scale(1.59)"/><use href="#lv" transform="translate(360.4 296.4) rotate(-3.6) scale(1.56)"/><use href="#lv" transform="translate(391.3 294.8) rotate(-4.9) scale(1.26)"/></g>
+<g class="bfly"><g class="flap"><ellipse cx="-4" cy="0" rx="4.5" ry="6" fill="#ff9fd6"/><ellipse cx="4" cy="0" rx="4.5" ry="6" fill="#ffc2e6"/></g><rect x="-.7" y="-5" width="1.4" height="10" rx=".7" fill="#7d5cb0"/></g>
+<g class="bfly b"><g class="flap"><ellipse cx="-3.5" cy="0" rx="3.5" ry="5" fill="#9fc0ff"/><ellipse cx="3.5" cy="0" rx="3.5" ry="5" fill="#c6d8ff"/></g><rect x="-.6" y="-4" width="1.2" height="8" rx=".6" fill="#7d5cb0"/></g>
+<g class="bird" fill="none" stroke="#7d5cb0" stroke-width="2" stroke-linecap="round"><path d="M20 96q7-8 14 0q7-8 14 0"/></g>
+<g fill="#fff" opacity=".9"><circle cx="40" cy="282" r="2"/><circle cx="360" cy="272" r="2"/><circle cx="110" cy="292" r="2"/><circle cx="300" cy="290" r="2"/></g>
+</svg>
+<h2>Student Grade Calculator</h2>
+<p id="lmsg">Sharpening pencils...</p>
+<div class="lbar"><i id="lfill"></i></div>
+</div>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><div>
+  <h2 id="pTitle">Student Grade Calculator</h2>
+  <p>Choose one. You can switch anytime.</p>
+  <div class="choices">
+    <button type="button" class="primary" data-role="teacher" data-k="T">I'm a teacher<span>Class folders, rankings, reports and export.</span></button>
+    <button type="button" class="gold" data-role="student" data-k="S">I'm a student<span>My subjects, average and the score I need.</span></button>
+  </div>
+</div></div>
+<canvas class="confetti" id="fx"></canvas>
+
+
+<script src="script.js"></script>
+</body>
+</html>
